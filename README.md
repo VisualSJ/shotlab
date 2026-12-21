@@ -8,3 +8,5 @@
 - [可扩展的模型库与 DSL](docs/03-extensibility.md)
 
 - [自研白模渲染器与性能验证](docs/04-rendering.md)
+
+- [评测集 v0.1（讨论稿）](docs/05-evaluation.md)
