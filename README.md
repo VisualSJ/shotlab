@@ -3,3 +3,6 @@
 一个从零设计、面向 AI 和创作者的 3D 白模与运镜引擎。当前只讨论产品设计。
 
 从 [我们想做出怎样的工具？](docs/01-product.md) 开始。已确定以 Agent 为核心，首先服务 AI 视频生成。试拍案例和首版范围仍在讨论。
+
+- [一期白模库](docs/02-model-library.md)
+- [可扩展的模型库与 DSL](docs/03-extensibility.md)
