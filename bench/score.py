@@ -5,9 +5,10 @@ from PIL import Image
 from itertools import product
 from statistics import median
 import sys
-editing='--edits' in sys.argv
-output=Path('out/edit' if editing else 'out')
-report=Path('report/edit' if editing else 'report')
+revision='--revision' in sys.argv
+editing=revision or '--edits' in sys.argv
+output=Path('out/revision' if revision else 'out/edit' if editing else 'out')
+report=Path('report/revision' if revision else 'report/edit' if editing else 'report')
 D,B=[json.loads(Path(output,s,'meta.json').read_text()) for s in ['dsl','blender']]
 def unit(a):return a/np.linalg.norm(a)
 def basis(e,a,r):
@@ -46,6 +47,14 @@ def reference(k,t):
         if k=='M11':f*=1+.65*u
         if k=='M12':r=math.radians(30*u-12)
         if k=='C01':e[2]=3+4.5*u;f=135/math.tan(math.radians(25))*e[2]/3
+    if revision:
+        if k=='M05':e[0]=a[0]=1.6-4.8*u
+        if k=='M03':a=[8*math.tan(math.radians(21-47*u)),1,0]
+        if k=='M07':
+            angle=math.radians(105)*smooth(max(0,(t*23-4)/19))
+            e=[8*math.sin(angle),1,8*math.cos(angle)]
+        if k=='C01':e[2]=3+2.7*u;f=135/math.tan(math.radians(25))*e[2]/3
+        if k=='M11':f=135/math.tan(math.radians(20))*(1+.4*u)
     uv=np.array(list(product([-200,0,200],[-110,0,110])))
     pts=np.concatenate([e+d*(np.c_[uv/f,np.ones(9)]@basis(e,a,r)) for d in [2,8]])
     return pts,np.tile(uv,(2,1))
@@ -78,6 +87,10 @@ for k in D:
         b=m[:,:2]/m[:,3:]*[240,135]
         pics=[np.asarray(Image.open(f'{output}/{s}/{k}_{i:02}.png').convert('RGB'),float) for s in ['dsl','blender']]
         assert all(a.shape==(270,480,3) and a.std()>4 for a in pics)
+        if revision and k not in ('M05','M03','M07','C01','M11'):
+            for j,name in enumerate(['dsl','blender']):
+                prev=np.asarray(Image.open(f'out/edit/{name}/{k}_{i:02}.png').convert('RGB'))
+                assert np.array_equal(prev,pics[j]),(k,i,name)
         errors.append([*(np.linalg.norm(x,axis=1).max() for x in [d-uv,b-uv,d-b]),np.abs(pics[0]-pics[1]).mean()])
     rows[k]=[*np.max(errors,axis=0)[:3],np.mean(errors,axis=0)[3]]
     print(k,*[round(v,5) for v in rows[k]])

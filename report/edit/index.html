@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shotlab 0.2 · 改拍对照</title>
+<style>
+body{background:#10161c;color:#d7e2e9;font:16px/1.75 system-ui;margin:auto;max-width:984px;padding:32px 16px}h1,h2{line-height:1.24;color:white}h1{font-size:clamp(28px,5vw,50px)}h2{margin-top:42px}a,b{color:#7fead9}strong{color:#ffc488}small{color:#acbfce}video,img{width:100%;display:block;margin:14px 0}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:8px 3px;border-bottom:1px solid #3d4854;text-align:right}td:first-child,th:first-child{text-align:left}td:nth-child(2){color:#7fead9}td:nth-child(3){color:#ffc488}summary{cursor:pointer}section{display:grid;grid-template-columns:1fr 1fr;gap:24px} @media(max-width:680px){section{display:block}table{font-size:13px}}
+</style>
+<small>SHOTLAB　/　0.2　　两轮改拍实验　 ·　 Apple M3 Pro</small>
+<h1>更快交付同一组镜头，首轮多错一道</h1>
+<p>两名 GPT-6.1 Sol（high）Agent 先改十个镜头，再各自复用代码调整其中五个。算上一次返工，Shotlab 少用 22.04 秒创作时间和 1,264 个输出 Token，含缓存总 Token 却多了 2,512 个。成本优势取决于计量口径。</p>
+<video controls playsinline preload="metadata" src="../revision/comparison.mp4" poster="../revision/C01.jpg"></video>
+<small>第二轮成片，每题两秒。左侧 <b>Shotlab DSL</b>，右侧 <strong>Blender Workbench</strong>。视频角标从 1 起，题面从 0 起。<a href="comparison.mp4">第一轮修正后的视频</a></small>
+<h2>两轮合计，包含一次纠错</h2>
+<table><tr><th>指标</th><th>Shotlab</th><th>Blender</th><th>前者相对变化</th></tr>
+<tr><td>创作时间</td><td>32.442 秒</td><td>54.477 秒</td><td>−40.4%</td></tr>
+<tr><td>输出 Token</td><td>619</td><td>1,883</td><td>−67.1%</td></tr>
+<tr><td>未缓存输入＋输出</td><td>2,777</td><td>6,868</td><td>−59.6%</td></tr>
+<tr><td>缓存输入</td><td>129,513</td><td>122,910</td><td>+5.4%</td></tr>
+<tr><td>总 Token</td><td>132,290</td><td>129,778</td><td>+1.9%</td></tr></table>
+<p>若两边的每百万未缓存输入、缓存输入、输出单价分别为 I、C、O，Shotlab 节省金额为 (2827 I − 6603 C + 1264 O) / 1,000,000。这里不假设合同价格。Agent 的计时取各自任务起止差相加，不含等待下一轮、父会话诊断与提示、执行评分或研发工作。Token 为子会话累计计量，推理包含在输出中。</p>
+<h2>分开看，复用让差距缩小</h2>
+<table><tr><th>任务</th><th>Shotlab</th><th>Blender</th></tr>
+<tr><td>十题首交</td><td>9/10 · 14.456 秒</td><td>10/10 · 39.773 秒</td></tr>
+<tr><td>首轮修正</td><td>7.324 秒 · 113 输出</td><td>无需修正</td></tr>
+<tr><td>首轮最终输出 Token</td><td>392</td><td>1,452</td></tr>
+<tr><td>二轮五项修改</td><td>5/5 · 10.662 秒</td><td>5/5 · 14.704 秒</td></tr>
+<tr><td>二轮新增输出 Token</td><td>227</td><td>431</td></tr>
+<tr><td>二轮其余五镜未变</td><td>120/120 帧</td><td>120/120 帧</td></tr></table>
+<p>首轮含修正的时间优势为 45.2%，二轮降至 27.5%。第二轮直接修改既有 Blender 函数也很便宜。两条路径最终都通过 10 题，最大相机投影误差低于 0.001 像素。逐帧核对保留镜头的 RGB，场景盒体也与原版核对。没有证据证明 Shotlab 的整体镜头质量更好。</p>
+<h2>失败复盘　/　M05 横移</h2>
+<p>原镜头从 x = −2 米开始。Agent 把世界坐标当成偏移量，导致全程偏左 2 米，探针最大误差 370.91 像素。父会话明确告知偏差和原因，原 Agent 修正偏移。第二轮新增 world_x，直接指定世界坐标，保留 truck 表达相对位移。只验证了一次，仍需换场景复测。</p>
+<details open><summary>首交与修正后同一帧</summary><img src="first-M05.jpg" alt="首次横移错误"><img src="M05.jpg" alt="修正后横移"></details>
+<section><div><h2>画面改善　/　堆箱接缝</h2>
+<p>依次为 0.1、0.2、Workbench。新版去掉额外地平面色带，补充接触阴影，区分上下堆叠的箱体。</p>
+<p>在原 B09 首帧按对象 ID 找到 255 个上下箱交界样本，取每处竖向六像素的亮度极差，中位数为 0、4、2（满量程 255）。极差达到 8 的占比则为 0.8%、0.8%、2.7%。这是针对已知问题的单帧诊断，不能当作美学排名。新版的薄地板识别仍基于几何启发式。</p></div><img src="seams.png" alt="堆叠白模对比"></section>
+<h2>执行成本　/　每批 240 帧</h2>
+<table><tr><th>五轮中位数</th><th>Shotlab</th><th>Blender</th></tr>
+<tr><td>首轮修正后完整进程</td><td>0.388 秒</td><td>3.497 秒</td></tr>
+<tr><td>二轮完整进程</td><td>0.389 秒</td><td>3.495 秒</td></tr>
+<tr><td>二轮 PNG 阶段</td><td>0.349 秒</td><td>2.468 秒</td></tr></table>
+<p>每次从既有作品重建，交替顺序串行运行。两侧均复用静态布景中相机不变的帧。Rust CPU 最多八帧并行，另写 ID 图。bpy 5.3.1 使用 Workbench，按帧调用，另存十个项目。含相机查询与写盘，不含编译和视频编码。约九倍的进程耗时比限于这套批处理配置。原版与本轮任务不同，不能直接将两轮比值相除当作优化收益。</p>
+<h2>证据与边界</h2>
+<p>一对作者、两轮关联任务，使用已知的轴对齐白模和精确参数，未测试开放导演意图、复杂材质与长片。作者使用不同接口说明。第一轮 DSL 规格在交付前确定，求值器随后实现。第二轮已知模型的横移失误，明确提示了新指令。应另做陌生布景与无人诊断的盲测。</p>
+<p><a href="../../bench/edit/tasks.md">首轮题面</a> · <a href="../../bench/edit/revision.md">二轮修改</a> · <a href="../../bench/edit/dsl/revision.sl">DSL 成品</a> · <a href="../../bench/edit/blender/revision.py">Blender 成品</a> · <a href="../index.html">0.1 报告</a></p>
+<p>Agent 累计记录　<a href="first-agents.json">首交</a> · <a href="usage-last.json">修正后</a> · <a href="../revision/agents.json">二轮</a>　 逐题分数　<a href="first-score.json">首交</a> · <a href="score.json">修正后</a> · <a href="../revision/score.json">二轮</a>　 耗时　<a href="time.json">修正后</a> · <a href="../revision/time.json">二轮</a></p></html>

@@ -18,3 +18,7 @@
 ## 原型 0.1
 
 [十题对照报告](report/index.html) · [并排视频](report/comparison.mp4) · [构建与复跑](bench/README.md)
+
+## 原型 0.2
+
+[两轮改拍对照报告](report/edit/index.html) · [五项再修改视频](report/revision/comparison.mp4) · [改拍命令](bench/edit/dsl/spec.md)

@@ -1,0 +1,28 @@
+{
+  "editdsl": {
+    "start": "2026-12-22T01:32:01.645Z",
+    "end": "2026-12-22T01:32:08.969Z",
+    "model": "gpt-6.1-sol",
+    "effort": "high",
+    "seconds": 7.324,
+    "input_tokens": 80908,
+    "cached_input_tokens": 79390,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 392,
+    "reasoning_output_tokens": 0,
+    "total_tokens": 81300
+  },
+  "editbpy": {
+    "start": "2026-12-22T01:30:16.509Z",
+    "end": "2026-12-22T01:30:56.282Z",
+    "model": "gpt-6.1-sol",
+    "effort": "high",
+    "seconds": 39.773,
+    "input_tokens": 68767,
+    "cached_input_tokens": 64638,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1452,
+    "reasoning_output_tokens": 77,
+    "total_tokens": 70219
+  }
+}

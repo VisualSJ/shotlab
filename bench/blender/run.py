@@ -4,11 +4,13 @@ start=time.perf_counter()
 import bpy
 from shots import build
 from mathutils import Vector
-editing='--edits' in sys.argv
+revision='--revision' in sys.argv
+editing=revision or '--edits' in sys.argv
 if editing:
     sys.path.insert(0,str(Path('bench/edit/blender').resolve()))
-    from edits import edit
-out=Path('out/edit/blender' if editing else 'out/blender').resolve()
+    if revision: from revision import edit
+    else: from edits import edit
+out=Path('out/revision/blender' if revision else 'out/edit/blender' if editing else 'out/blender').resolve()
 out.mkdir(parents=True,exist_ok=True)
 meta={}
 prep=render=save=0

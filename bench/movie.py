@@ -2,9 +2,10 @@ from PIL import Image,ImageDraw,ImageFont
 import subprocess,json
 from pathlib import Path
 import sys
-editing='--edits' in sys.argv
-output=Path('out/edit' if editing else 'out')
-report=Path('report/edit' if editing else 'report')
+revision='--revision' in sys.argv
+editing=revision or '--edits' in sys.argv
+output=Path('out/revision' if revision else 'out/edit' if editing else 'out')
+report=Path('report/revision' if revision else 'report/edit' if editing else 'report')
 keys=list(json.loads((report/'score.json').read_text()))
 font=ImageFont.truetype('/System/Library/Fonts/Helvetica.ttc',17)
 p=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','984x336','-r','12','-i','-','-pix_fmt','yuv420p','-vcodec','libx264','-crf','15','-movflags','+faststart',str(report/'comparison.mp4')],stdin=subprocess.PIPE)
