@@ -9,3 +9,6 @@
 - [自研白模渲染器与性能验证](docs/04-rendering.md)
 - [评测集 v0.1（讨论稿）](docs/05-evaluation.md)
 - [100 道白模与运镜评测题大纲](eval/outline.md)
+
+- [从百题到首轮试拍](docs/06-priorities.md)
+- [能力覆盖表与逐题映射](eval/coverage.md)
