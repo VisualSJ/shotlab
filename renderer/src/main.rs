@@ -88,6 +88,7 @@ struct Box3 {
     id: u8,
     lo: V,
     hi: V,
+    tone: Option<(f64, f64)>,
 }
 #[derive(Clone)]
 struct Frame {
@@ -161,7 +162,18 @@ fn parse(s: &str) -> Result<Vec<Frame>, String> {
                     if f.boxes.iter().any(|b| b.id == id) {
                         return Err("duplicate box ID".into());
                     }
+                    let tone = if let Some(token) = t.next() {
+                        let front = num(Some(token))?;
+                        let side = num(t.next())?;
+                        if !(35.0..front).contains(&side) || front > 255.0 {
+                            return Err("expected 35 <= side < front <= 255".into());
+                        }
+                        Some((front, side))
+                    } else {
+                        None
+                    };
                     f.boxes.push(Box3 {
+                        tone,
                         id,
                         lo: c - size * 0.5,
                         hi: c + size * 0.5,
@@ -306,9 +318,13 @@ fn contact_shade(p: V, contacts: &[Contact]) -> f64 {
     }
     1. - occlusion
 }
-fn color(p: V, n: V, id: u8, boxes: &[Box3], light: V, contacts: &[Contact]) -> [f64; 3] {
-    let s = shadow(p, n, boxes, id, light);
+fn color(p: V, n: V, object: &Box3, boxes: &[Box3], light: V, contacts: &[Contact]) -> [f64; 3] {
+    let s = shadow(p, n, boxes, object.id, light);
     let diffuse = n.dot(light).max(0.);
+    if let Some((front, side)) = object.tone {
+        let value = side + (front - side) * diffuse / light.z * (0.30 + 0.70 * s);
+        return [value.min(255.) * contact_shade(p, contacts); 3];
+    }
     let shade =
         (0.57 + 0.40 * diffuse * (0.30 + 0.70 * s) + 0.045 * n.y) * contact_shade(p, contacts);
     [244. * shade, 240. * shade, 229. * shade]
@@ -354,7 +370,7 @@ fn triangle(
     cam: &Camera,
     v: [Vert; 3],
     n: V,
-    id: u8,
+    object: &Box3,
     boxes: &[Box3],
     light: V,
     contacts: &[Contact],
@@ -412,8 +428,8 @@ fn triangle(
             }
             let pos = (v[0].p * q[0] + v[1].p * q[1] + v[2].p * q[2]) * z;
             s.depth[idx] = z;
-            s.ids[idx] = id;
-            s.rgb[idx] = color(pos, n, id, boxes, light, contacts);
+            s.ids[idx] = object.id;
+            s.rgb[idx] = color(pos, n, object, boxes, light, contacts);
         }
     }
 }
@@ -555,7 +571,7 @@ fn render(f: &Frame, out: &Path, resolution: Resolution) -> Result<(), String> {
                     &cam,
                     [poly[0], poly[k], poly[k + 1]],
                     n,
-                    b.id,
+                    b,
                     &f.boxes,
                     light,
                     &contact,
@@ -673,7 +689,12 @@ mod tests {
         }
     }
     fn cuboid(id: u8, lo: V, hi: V) -> Box3 {
-        Box3 { id, lo, hi }
+        Box3 {
+            id,
+            lo,
+            hi,
+            tone: None,
+        }
     }
     #[test]
     fn explicit_ground_requires_a_supporting_slab() {
@@ -719,6 +740,15 @@ mod tests {
         let q = clip(&p);
         assert_eq!(q.len(), 4);
         assert!(q.iter().all(|v| v.v.z >= 0.025 - 1e-12));
+    }
+    #[test]
+    fn tone_is_optional_and_validated() {
+        let text = "frame a 0 0 5 0 0 0 45 0\nbox 1 0 0 0 1 1 1";
+        let valid = parse(&format!("{text} 130 80\nend")).unwrap();
+        assert_eq!(valid[0].boxes[0].tone, Some((130., 80.)));
+        for bad in ["100 150", "NaN 60", "100", "255 34"] {
+            assert!(parse(&format!("{text} {bad}\nend")).is_err());
+        }
     }
     #[test]
     fn parse_validates_ids_and_camera() {

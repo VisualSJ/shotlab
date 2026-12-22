@@ -97,4 +97,4 @@ for k in D:
 (report/'score.json').write_text(json.dumps(rows,indent=2))
 times=json.loads((report/'time.json').read_text())
 for side in ['dsl','blender']:
-    print(side,[median(row[k] for row in times if row['side']==side) for k in ['prepare','render','wall']])
+    print(side,[median(row[k] for row in times if row['side']==side) for k in ['prepare','render','wall'] if k in times[0]])

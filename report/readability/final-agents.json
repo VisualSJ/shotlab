@@ -1,0 +1,28 @@
+{
+  "toneb": {
+    "start": "2026-12-22T01:49:51.438Z",
+    "end": "2026-12-22T01:50:08.594Z",
+    "model": "gpt-6.1-sol",
+    "effort": "high",
+    "seconds": 17.156,
+    "input_tokens": 98722,
+    "cached_input_tokens": 96196,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1483,
+    "reasoning_output_tokens": 794,
+    "total_tokens": 100205
+  },
+  "toned": {
+    "start": "2026-12-22T01:49:56.943Z",
+    "end": "2026-12-22T01:50:08.504Z",
+    "model": "gpt-6.1-sol",
+    "effort": "high",
+    "seconds": 11.561,
+    "input_tokens": 79593,
+    "cached_input_tokens": 78142,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 612,
+    "reasoning_output_tokens": 310,
+    "total_tokens": 80205
+  }
+}

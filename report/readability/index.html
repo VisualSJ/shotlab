@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Shotlab 0.5 · 人物轮廓与五轮实验结论</title>
+<style>
+body{background:#10161c;color:#d7e2e9;font:16px/1.75 system-ui;margin:auto;max-width:1050px;padding:32px 16px}h1,h2{line-height:1.3;color:white}h1{font-size:clamp(28px,5vw,46px)}h2{margin-top:42px}a,b{color:#7fead9}strong{color:#ffc488}small{color:#acbfce}video,img{width:100%;display:block;margin:14px 0}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:8px 3px;border-bottom:1px solid #3d4854;text-align:right}td:first-child,th:first-child{text-align:left}td:nth-child(2){color:#7fead9}td:nth-child(3){color:#ffc488}p{max-width:910px}summary{cursor:pointer} @media(max-width:680px){table{font-size:12px}}
+</style>
+<small>SHOTLAB　 /　 0.5　　同机位人物轮廓试验　 ·　 6 条镜头　 ·　 222 个采样时刻</small>
+<h1>把人物从白墙前分离出来</h1>
+<p>固定镜头、布景和几何，只调整两个人的灰度。半尺寸预览中，Shotlab 主角的轮廓对比达标率从 34.8% 提高到 95.2%。Blender Workbench 默认是 50.0%，作者调整后为 37.6%。墙面亮度对结果影响很大，另做曝光匹配后 Blender 提高到 70.2%。</p>
+<video controls playsinline preload="metadata" poster="eastA.png" src="comparison.mp4"></video>
+<small>左侧 <b>Shotlab</b>，右侧 <strong>Blender</strong>。上排为各自默认白模，下排为两位作者各修订一次后的版本。视频展示 3 条代表镜头，6 fps，实际计分用未压缩 PNG。<a href="eastA.png">原图</a></small>
+<h2>人物轮廓有多少能从背景分辨出来？</h2>
+<table><tr><th>每帧达标比例的均值</th><th>前景原尺寸</th><th>前景半尺寸</th><th>远景原尺寸</th><th>远景半尺寸</th></tr>
+<tr><td>Shotlab 默认</td><td>41.9%</td><td>34.8%</td><td>40.8%</td><td>39.3%</td></tr>
+<tr><td>Shotlab 首交</td><td>92.2%</td><td>90.7%</td><td>100%</td><td>99.7%</td></tr>
+<tr><td>Shotlab 修订</td><td>95.7%</td><td>95.2%</td><td>100%</td><td>99.8%</td></tr>
+<tr><td>Blender 默认</td><td>58.7%</td><td>50.0%</td><td>55.6%</td><td>51.3%</td></tr>
+<tr><td>Blender 首交</td><td>52.1%</td><td>42.7%</td><td>80.0%</td><td>79.8%</td></tr>
+<tr><td>Blender 修订</td><td>47.9%</td><td>37.6%</td><td>80.5%</td><td>81.9%</td></tr>
+<tr><td>Blender 额外曝光匹配</td><td>74.4%</td><td>70.2%</td><td>87.6%</td><td>89.5%</td></tr></table>
+<p>预先规定跨越轮廓两侧的亮度差至少 24（量程 255）。共用 Shotlab 对象 ID 确定取样位置。原图在两侧各取第 3 个像素，半尺寸在各侧取第 2 个像素。每帧要求至少 20 条有效截面。前景 222 帧，远景分别为 72 和 74 帧，其余大多仍被墙遮挡。半尺寸用 BOX 缩小，视频为便于观看用 Lanczos 缩小。</p>
+<p>默认白模中 Blender 的轮廓优势明显。调色后它的主角在部分灰墙前仍然接近背景亮度。附加组将墙面中位亮度从 151 调到 185，同时反向补偿人物颜色。此组改变了布景，人物亮度也没有完全保持，远景亮度合格帧降至 39/72。它用于观察背景的影响，不能视作完全消除了引擎差异。</p>
+<h2>形体和局部修改</h2>
+<p>最终版前景人物内部亮度中位数要求 125–155。Shotlab 达标 222/222，Blender 达标 190/222。远景要求 70–100，两者均为 72/72。前景亮度 P90 与 P10 的差值中位数分别为 15 和 32，Blender 保留了更强的内部明暗层次。未单独标注可见侧面的帧，不能据此判断每个侧面是否达标。</p>
+<p>在 198,475,215 个共用布景采样像素中，Shotlab 改动 0 个，Blender 改动 26 个。使用共享遮罩时两个光栅器的边缘取样可能略有差异。Shotlab 各版本 222 个 ID 文件完全一致。独立 CLI 示例的 288 张遮罩也与上版逐字节相同。</p>
+<details><summary>镜像走廊</summary><img src="westB.png" alt="镜像走廊"></details>
+<details><summary>深走廊</summary><img src="deepA.png" alt="深走廊"></details>
+<h2>同一题面，两位作者各修订一次</h2>
+<table><tr><th>两轮合计</th><th>Shotlab</th><th>Blender</th><th>前者减少</th></tr>
+<tr><td>创作时间</td><td>23.500 秒</td><td>44.064 秒</td><td>46.7%</td></tr>
+<tr><td>输出 Token</td><td>612</td><td>1,483</td><td>58.7%</td></tr>
+<tr><td>未缓存输入＋输出</td><td>2,063</td><td>4,009</td><td>48.5%</td></tr>
+<tr><td>含缓存总 Token</td><td>80,205</td><td>100,205</td><td>20.0%</td></tr></table>
+<p>两个 GPT-6.1 Sol（high）会话。作者只看题面、接口和各自首交的数字反馈。Shotlab 用组与部件的正面、暗面灰度设置；Blender 作者用原生对象颜色。接口、光照算法、反馈细节不同。时间按两次作者任务相加，Token 取会话累计值。未计研发、评分、额外曝光匹配和等待。这里的成本是完成指定编辑的开销，不能推算整个产品的投入回报。</p>
+<h2>原始十题回放</h2>
+<p>同一台 M3 Pro，重新编译 0.1 提交 e129733，保持十题原作品不变，各侧先预热一次再交替跑五次。新版与 Blender 均复用重复机位。240 帧完整进程中位数从 Shotlab 0.1 的 0.873 秒降到 0.376 秒，减少 56.9%。Blender 用时 3.225 秒，相当于新版的 8.57 倍。旧版与新版相机和几何元数据逐字节一致，两组相机对解析参考最大误差均低于 0.001 像素。这项回放为 480×270，包含各自写盘与调度，不能外推到 HD 成片或通用渲染。</p>
+<h2>五轮实验能支持什么决策？</h2>
+<p>建议继续投资可复用的摄影和预演能力。最有力的证据来自固定任务的回放、显式的遮挡节奏控制和本次人物轮廓实验。原生 Blender 也能达到相同的镜头时序，而且默认光照有优势。没有盲评证明总体审美领先。题目来自少数场景族，同一批参数变化不能算作独立生产项目。下游生成视频还未验证。</p>
+<p><a href="../index.html">0.1 首次十题</a> · <a href="../edit/index.html">0.2 改拍与失败</a> · <a href="../reveal/index.html">0.3 遮挡揭示</a> · <a href="../holdout/index.html">0.4 十二套保留布景</a></p>
+<p><a href="../../bench/readability/protocol.md">计量协议</a> · <a href="../../bench/readability/README.md">复跑</a> · <a href="../../bench/readability/dsl/final.sl">DSL</a> · <a href="../../bench/readability/blender/final.py">Blender</a> · <a href="agents.json">首交</a> · <a href="final-agents.json">修订累计</a> · <a href="replay-time.json">复跑计时</a> · <a href="replay-score.json">投影检查</a></p>
+</html>

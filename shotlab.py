@@ -1,5 +1,5 @@
-"""Shotlab 0.4: strict line DSL, random access timeline, Rust CPU render backend."""
-import takes, shutil
+"""Shotlab 0.5: strict line DSL, random access timeline, Rust CPU render backend."""
+import takes, shutil, tones
 import argparse, json, math, subprocess, time, re
 from pathlib import Path
 
@@ -59,7 +59,7 @@ def evaluate(q,f,count):
     if math.hypot(x-u,z-w)<1e-8: raise ValueError('undefined camera right')
     return [u+c*(x-u)+s*(z-w),y,w-s*(x-u)+c*(z-w),u,v,w,math.degrees(2*math.atan(1/l)),r]
 
-def run(src,out,count,edits=None,hd=False,stage=None):
+def run(src,out,count,edits=None,hd=False,stage=None,style=None):
     if count<1: raise ValueError("positive frame count required")
     start=time.perf_counter()
     if stage:
@@ -71,6 +71,12 @@ def run(src,out,count,edits=None,hd=False,stage=None):
         scenes,shots=load(src)
     out.mkdir(parents=True,exist_ok=True)
     variants=takes.parse(edits,shots,count) if edits else {}
+    palette=tones.load(style) if style else {}
+    groups=json.loads(Path(stage).read_text()).get('groups',{}) if stage and palette else {}
+    names=set(at(0)) if stage else {b for q in shots.values() for b in scenes[q['scene']]}
+    unknown=set(palette)-names-set(groups)
+    if unknown: raise ValueError(f'unknown tone targets {sorted(unknown)}')
+    colors=tones.expand(palette,groups,names)
     meta={}
     copies=[]
     with (out/'frames.txt').open('w') as stream:
@@ -98,7 +104,7 @@ def run(src,out,count,edits=None,hd=False,stage=None):
                     continue
                 seen[signature]=name
                 print('frame' ,f'{k}_{i:02}',*cam,file=stream)
-                for j,box in enumerate(boxes.values(),1): print('box',j,*box,file=stream)
+                for j,(obj,box) in enumerate(boxes.items(),1): print('box',j,*box,*colors.get(obj,()),file=stream)
                 print('end',file=stream)
     (out/'meta.json').write_text(json.dumps(meta))
     mid=time.perf_counter()
@@ -116,5 +122,6 @@ if __name__=='__main__':
     p.add_argument('--edits')
     p.add_argument('--stage',type=Path,help='locked stage JSON for parameterized takes')
     p.add_argument('--hd',action='store_true',help='1280x720, one sample per pixel')
+    p.add_argument('--style',type=Path,help='optional object or group tone rules')
     args=p.parse_args()
-    run(args.src,args.out,args.frames,args.edits,args.hd,args.stage)
+    run(args.src,args.out,args.frames,args.edits,args.hd,args.stage,args.style)

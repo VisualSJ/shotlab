@@ -35,3 +35,9 @@ to eight parallel threads, with bounded per-thread buffers.
 
 `cargo test --manifest-path renderer/Cargo.toml` checks camera convention, clipping
 input validation, explicit-ground recognition and receiver-height contact shading.
+
+Optional per-box neutral tones append two numbers to the box record:
+`box ID cx cy cz sx sy sz FRONT SIDE`. The Rust renderer accepts finite values
+35 ≤ SIDE < FRONT ≤ 255. SIDE is the unlit reference; FRONT is the +Z plane
+without cast shadows. Contacts, shadows and geometry still apply. With no
+tone fields, the existing warm white material remains unchanged.
