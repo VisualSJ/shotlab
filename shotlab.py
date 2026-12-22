@@ -1,4 +1,5 @@
-"""Shotlab 0.1: strict line DSL, random access timeline, Rust CPU render backend."""
+"""Shotlab 0.2: strict line DSL, random access timeline, Rust CPU render backend."""
+import takes, shutil
 import argparse, json, math, subprocess, time, re
 from pathlib import Path
 
@@ -58,30 +59,45 @@ def evaluate(q,f,count):
     if math.hypot(x-u,z-w)<1e-8: raise ValueError('undefined camera right')
     return [u+c*(x-u)+s*(z-w),y,w-s*(x-u)+c*(z-w),u,v,w,math.degrees(2*math.atan(1/l)),r]
 
-def run(src,out,count):
+def run(src,out,count,edits=None):
+    if count<1: raise ValueError("positive frame count required")
     start=time.perf_counter()
     scenes,shots=load(src)
     out.mkdir(parents=True,exist_ok=True)
+    variants=takes.parse(edits,shots,count) if edits else {}
     meta={}
+    copies=[]
     with (out/'frames.txt').open('w') as stream:
         for k,q in shots.items():
+            if edits and k not in variants: continue
+            seen={}
+            opening=evaluate(q,0,count)
             boxes=scenes[q['scene']]
             meta[k]=dict(boxes=boxes,frames=[])
             for i in range(count):
-                cam=evaluate(q,i,count)
+                cam=takes.sample(opening,variants[k],i,count) if edits else evaluate(q,i,count)
                 meta[k]['frames'].append(cam)
-                print('frame',f'{k}_{i:02}',*cam,file=stream)
+                name=f'{k}_{i:02}'
+                if tuple(cam) in seen:
+                    copies.append((seen[tuple(cam)],name))
+                    continue
+                seen[tuple(cam)]=name
+                print('frame' ,f'{k}_{i:02}',*cam,file=stream)
                 for j,box in enumerate(boxes.values(),1): print('box',j,*box,file=stream)
                 print('end',file=stream)
     (out/'meta.json').write_text(json.dumps(meta))
     mid=time.perf_counter()
     subprocess.run([Path(__file__).resolve().parent/'renderer/target/release/shotlab-renderer',out/'frames.txt',out],check=True)
-    print('prepare',mid-start,'render',time.perf_counter()-mid)
+    for old,new in copies:
+        for suffix in ('.png','.id.png'):
+            shutil.copyfile(out/(old+suffix),out/(new+suffix))
+    print('prepare' ,mid-start,'render',time.perf_counter()-mid)
 
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('src')
     p.add_argument('out',type=Path)
     p.add_argument('--frames',type=int,default=24)
+    p.add_argument('--edits')
     args=p.parse_args()
-    run(args.src,args.out,args.frames)
+    run(args.src,args.out,args.frames,args.edits)

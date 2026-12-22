@@ -230,10 +230,64 @@ fn shadow(p: V, n: V, boxes: &[Box3], skip: u8, light: V) -> f64 {
     }
     1.
 }
-fn color(p: V, n: V, id: u8, boxes: &[Box3], light: V) -> [f64; 3] {
+// A broad, thin slab beneath the scene is already an explicit ground surface.
+// Do not draw a second infinite floor around its perimeter.
+fn has_ground(boxes: &[Box3]) -> bool {
+    boxes.iter().any(|ground| {
+        let size = ground.hi - ground.lo;
+        boxes.len() > 1
+            && size.y <= size.x.min(size.z) * 0.1
+            && boxes.iter().filter(|b| b.id != ground.id).all(|b| {
+                b.lo.y >= ground.hi.y - 1e-6
+                    && b.lo.x >= ground.lo.x
+                    && b.hi.x <= ground.hi.x
+                    && b.lo.z >= ground.lo.z
+                    && b.hi.z <= ground.hi.z
+            })
+    })
+}
+#[derive(Clone, Copy)]
+struct Contact {
+    lo: V,
+    hi: V,
+    radius: f64,
+    strength: f64,
+}
+fn contacts(y: f64, id: u8, boxes: &[Box3]) -> Vec<Contact> {
+    boxes
+        .iter()
+        .filter_map(|b| {
+            let gap = b.lo.y - y;
+            let radius = 0.075 + 0.07 * (b.hi.x - b.lo.x).min(b.hi.z - b.lo.z).min(2.);
+            if b.id == id || gap < -1e-6 || gap > radius * 3. {
+                return None;
+            }
+            Some(Contact {
+                lo: b.lo,
+                hi: b.hi,
+                radius,
+                strength: 0.23 / (1. + gap.max(0.) * 12. / radius),
+            })
+        })
+        .collect()
+}
+fn contact_shade(p: V, contacts: &[Contact]) -> f64 {
+    let mut occlusion: f64 = 0.;
+    for c in contacts {
+        let dx = (c.lo.x - p.x).max(p.x - c.hi.x).max(0.);
+        let dz = (c.lo.z - p.z).max(p.z - c.hi.z).max(0.);
+        let distance = (dx * dx + dz * dz) / (c.radius * c.radius);
+        // Compact smooth falloff avoids expensive exponentials in the pixel loop.
+        let falloff = (1. - distance).max(0.);
+        occlusion = occlusion.max(c.strength * falloff * falloff);
+    }
+    1. - occlusion
+}
+fn color(p: V, n: V, id: u8, boxes: &[Box3], light: V, contacts: &[Contact]) -> [f64; 3] {
     let s = shadow(p, n, boxes, id, light);
     let diffuse = n.dot(light).max(0.);
-    let shade = 0.57 + 0.40 * diffuse * (0.30 + 0.70 * s) + 0.045 * n.y;
+    let shade =
+        (0.57 + 0.40 * diffuse * (0.30 + 0.70 * s) + 0.045 * n.y) * contact_shade(p, contacts);
     [244. * shade, 240. * shade, 229. * shade]
 }
 #[derive(Clone, Copy)]
@@ -270,7 +324,16 @@ struct Surface {
     depth: Vec<f64>,
     ids: Vec<u8>,
 }
-fn triangle(s: &mut Surface, cam: &Camera, v: [Vert; 3], n: V, id: u8, boxes: &[Box3], light: V) {
+fn triangle(
+    s: &mut Surface,
+    cam: &Camera,
+    v: [Vert; 3],
+    n: V,
+    id: u8,
+    boxes: &[Box3],
+    light: V,
+    contacts: &[Contact],
+) {
     let w = W * SS;
     let h = H * SS;
     let a = v.map(|v| {
@@ -325,7 +388,7 @@ fn triangle(s: &mut Surface, cam: &Camera, v: [Vert; 3], n: V, id: u8, boxes: &[
             let pos = (v[0].p * q[0] + v[1].p * q[1] + v[2].p * q[2]) * z;
             s.depth[idx] = z;
             s.ids[idx] = id;
-            s.rgb[idx] = color(pos, n, id, boxes, light);
+            s.rgb[idx] = color(pos, n, id, boxes, light, contacts);
         }
     }
 }
@@ -398,6 +461,8 @@ fn render(f: &Frame, out: &Path) -> Result<(), String> {
     let h = H * SS;
     let light = V::new(-0.5, 1., 0.65).norm();
     let floor = f.boxes.iter().map(|b| b.lo.y).fold(0., f64::min);
+    let implicit_floor = !has_ground(&f.boxes);
+    let floor_contacts = contacts(floor, 0, &f.boxes);
     let mut s = Surface {
         rgb: vec![[0.; 3]; w * h],
         depth: vec![f64::INFINITY; w * h],
@@ -412,22 +477,10 @@ fn render(f: &Frame, out: &Path) -> Result<(), String> {
             let t = (floor - cam.eye.y) / d.y;
             let grad = y as f64 / h as f64;
             s.rgb[idx] = [66. + 12. * grad, 77. + 12. * grad, 90. + 12. * grad];
-            if d.y.abs() > 1e-9 && t > 0.025 {
+            if implicit_floor && d.y.abs() > 1e-9 && t > 0.025 {
                 let p = cam.eye + d * t;
-                let mut occlusion: f64 = 0.;
-                for b in &f.boxes {
-                    let height = (b.hi.y - floor).max(0.1);
-                    let offset = height * 0.18;
-                    let cx = (b.lo.x + b.hi.x) * 0.5 - light.x * offset;
-                    let cz = (b.lo.z + b.hi.z) * 0.5 - light.z * offset;
-                    let dx = ((p.x - cx).abs() - (b.hi.x - b.lo.x) * 0.5).max(0.);
-                    let dz = ((p.z - cz).abs() - (b.hi.z - b.lo.z) * 0.5).max(0.);
-                    let spread = 0.13 + height * 0.13;
-                    let contact = (-((dx * dx + dz * dz) / (spread * spread))).exp() * 0.40;
-                    occlusion = occlusion.max(contact);
-                }
                 let sh = shadow(p, V::new(0., 1., 0.), &f.boxes, 0, light);
-                let shade = 1. - occlusion - 0.16 * (1. - sh);
+                let shade = contact_shade(p, &floor_contacts) - 0.16 * (1. - sh);
                 s.rgb[idx] = [101. * shade, 111. * shade, 121. * shade];
                 s.depth[idx] = t;
             }
@@ -461,6 +514,11 @@ fn render(f: &Frame, out: &Path) -> Result<(), String> {
                 v: cam.view(pts[i]),
                 p: pts[i],
             }));
+            let contact = if n.y > 0. {
+                contacts(h.y, b.id, &f.boxes)
+            } else {
+                vec![]
+            };
             for k in 1..poly.len().saturating_sub(1) {
                 triangle(
                     &mut s,
@@ -470,6 +528,7 @@ fn render(f: &Frame, out: &Path) -> Result<(), String> {
                     b.id,
                     &f.boxes,
                     light,
+                    &contact,
                 );
             }
         }
@@ -481,7 +540,21 @@ fn render(f: &Frame, out: &Path) -> Result<(), String> {
             let mut c = [0.; 3];
             for dy in 0..SS {
                 for dx in 0..SS {
-                    let p = s.rgb[(y * SS + dy) * w + x * SS + dx];
+                    let idx = (y * SS + dy) * w + x * SS + dx;
+                    let mut p = s.rgb[idx];
+                    // Half-pixel, low-contrast seams separate touching white boxes.
+                    // Only RGB is affected; exact object IDs stay untouched.
+                    let id = s.ids[idx];
+                    if id != 0
+                        && ((idx % w + 1 < w && s.ids[idx + 1] != 0 && s.ids[idx + 1] != id)
+                            || (idx + w < s.ids.len()
+                                && s.ids[idx + w] != 0
+                                && s.ids[idx + w] != id))
+                    {
+                        for value in &mut p {
+                            *value *= 0.955;
+                        }
+                    }
                     for k in 0..3 {
                         c[k] += p[k];
                     }
@@ -556,6 +629,29 @@ mod tests {
             roll,
             boxes: vec![],
         }
+    }
+    fn cuboid(id: u8, lo: V, hi: V) -> Box3 {
+        Box3 { id, lo, hi }
+    }
+    #[test]
+    fn explicit_ground_requires_a_supporting_slab() {
+        let slab = cuboid(1, V::new(-10., -0.2, -10.), V::new(10., 0., 10.));
+        let object = cuboid(2, V::new(-1., 0., -1.), V::new(1., 2., 1.));
+        assert!(has_ground(&[slab.clone(), object.clone()]));
+        assert!(!has_ground(&[object.clone()]));
+        let tabletop = cuboid(3, V::new(-10., 2., -10.), V::new(10., 2.2, 10.));
+        assert!(!has_ground(&[tabletop, object.clone()]));
+        let outside = cuboid(4, V::new(11., 0., 0.), V::new(12., 1., 1.));
+        assert!(!has_ground(&[slab, outside]));
+    }
+    #[test]
+    fn contact_shadows_follow_the_receiver_height() {
+        let box3 = cuboid(2, V::new(-0.5, 1., -0.5), V::new(0.5, 2., 0.5));
+        let contact = contacts(1., 1, &[box3.clone()]);
+        assert!(contact_shade(V::new(0.51, 1., 0.), &contact) < 0.85);
+        assert_eq!(contact_shade(V::new(2., 1., 0.), &contact), 1.);
+        assert!(contacts(0., 1, &[box3.clone()]).is_empty());
+        assert!(contacts(1., 2, &[box3]).is_empty());
     }
     #[test]
     fn camera_roll_and_handedness() {

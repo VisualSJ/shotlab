@@ -10,3 +10,5 @@ zoom factor (final focal ratio)
 roll start end (absolute degrees)
 smooth
 range first last (frame numbers; hold outside)
+
+Available as of second pass: world_x start end (absolute eye X, move aim by same displacement, mutually exclusive with truck).

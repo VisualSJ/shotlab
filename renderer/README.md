@@ -24,8 +24,11 @@ The latter contains exact box IDs, with background and floor zero. RGB uses 2×
 supersampling; the ID mask uses one nearest sample per pixel. Boxes have warm matte
 white faces with directional shading and cast shadows onto each other and the slate
 floor. Soft contact shadows ground the boxes. The floor is at the lesser of zero
-and the lowest box bottom. Near clipping is 0.025 world units. Frames render in up
+and the lowest box bottom. A thin slab containing the other boxes beneath the scene
+replaces the implicit floor, so its perimeter meets the background directly. Compact
+soft contact shading applies to box tops as well as the implicit floor. Very subtle
+half-pixel RGB seams distinguish adjacent box IDs without changing the ID mask. Near clipping is 0.025 world units. Frames render in up
 to eight parallel threads, with bounded per-thread buffers.
 
 `cargo test --manifest-path renderer/Cargo.toml` checks camera convention, clipping
-and input validation.
+input validation, explicit-ground recognition and receiver-height contact shading.
