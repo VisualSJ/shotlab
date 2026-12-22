@@ -22,8 +22,8 @@ Blank lines and `#` comments are accepted. Names must be unique and cannot conta
 path separators. Coordinates are right handed, Y up. Positive roll moves the camera's
 right basis toward its up basis.
 
-Each frame writes a 480×270 RGB `NAME.png` and an 8-bit grayscale `NAME.id.png`.
-The latter contains exact box IDs, with background and floor zero. RGB uses 2×
+Each frame writes an RGB `NAME.png` and an 8-bit grayscale `NAME.id.png`.
+The latter contains exact box IDs, with background and implicit floor zero. Explicit ground boxes keep their IDs. Default RGB uses 2×
 supersampling; the ID mask uses one nearest sample per pixel. Boxes have warm matte
 white faces with directional shading and cast shadows onto each other and the slate
 floor. Soft contact shadows ground the boxes. The floor is at the lesser of zero
@@ -33,7 +33,7 @@ soft contact shading applies to box tops as well as the implicit floor. Very sub
 half-pixel RGB seams distinguish adjacent box IDs without changing the ID mask. Near clipping is 0.025 world units. Frames render in up
 to eight parallel threads, with bounded per-thread buffers.
 
-`cargo test --manifest-path renderer/Cargo.toml` checks camera convention, clipping
+`cargo test --manifest-path renderer/Cargo.toml` checks camera convention, clipping,
 input validation, explicit-ground recognition and receiver-height contact shading.
 
 Optional per-box neutral tones append two numbers to the box record:

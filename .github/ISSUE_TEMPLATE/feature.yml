@@ -1,0 +1,28 @@
+name: 需求建议
+description: 提出希望 Shotlab 支持的能力或工作流
+title: "[需求] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 使用场景
+      description: 你想完成什么镜头或操作？目前遇到什么困难？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望能力
+      description: 可以给出一段示例指令、DSL 或理想的使用步骤。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 如何验收
+      description: 可以描述画面变化、时序、需要保持不变的内容或性能目标。
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 现有替代方案
