@@ -1,0 +1,1 @@
+Write program.sl with both takes. Reuse syntax and prior files in ../../reveal/dsl. New optional command "expose fraction offset" inside take adjusts ease duration to place the given projected visible fraction (0..1 exclusive) at offset frames after reveal. The ease duration is the initial guess. Both commands take effect together. Engine does the solving.

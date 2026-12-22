@@ -1,0 +1,1 @@
+Write program.py with same interface as ../../reveal/blender/spec.md. Reuse previous solution; it is importable as "from previous import ..." by runner. Direct Blender bpy. No rendering needed. Note the actor is horizontally symmetric: projected center roughly coincides with half exposure. Exact half can also be found from projected area union. Use the approach you judge best.
