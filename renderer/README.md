@@ -2,6 +2,9 @@
 
 Build with `cargo build --release --manifest-path renderer/Cargo.toml`.
 Run `renderer/target/release/shotlab-renderer input.txt outdir`.
+Append `--hd` for native 1280×720 RGB and ID PNGs with the same camera FOV.
+HD uses one sample per pixel and caps parallel buffers at four workers to keep
+memory bounded; default 480×270 output retains 2× supersampling and eight workers.
 Requires Rust and system zlib (included with macOS); there are no Cargo dependencies.
 
 Input contains whitespace-separated records, one record per line:

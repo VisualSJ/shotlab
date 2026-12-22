@@ -7,9 +7,31 @@ use std::{
         Arc,
     },
 };
-const W: usize = 480;
-const H: usize = 270;
-const SS: usize = 2;
+#[derive(Clone, Copy)]
+struct Resolution {
+    width: usize,
+    height: usize,
+    samples: usize,
+}
+const DEFAULT: Resolution = Resolution {
+    width: 480,
+    height: 270,
+    samples: 2,
+};
+// HD rasterizes directly at delivery resolution, avoiding a 2560×1440 buffer.
+const HD: Resolution = Resolution {
+    width: 1280,
+    height: 720,
+    samples: 1,
+};
+impl Resolution {
+    fn pixels(self) -> usize {
+        self.width * self.height * self.samples * self.samples
+    }
+    fn workers(self) -> usize {
+        (8 * DEFAULT.pixels() / self.pixels()).clamp(1, 8)
+    }
+}
 #[derive(Clone, Copy, Debug, Default)]
 struct V {
     x: f64,
@@ -174,7 +196,7 @@ struct Camera {
     focal: f64,
 }
 impl Camera {
-    fn new(f: &Frame) -> Self {
+    fn new(f: &Frame, resolution: Resolution) -> Self {
         let forward = (f.target - f.eye).norm();
         let worldup = if forward.y.abs() > 0.999 {
             V::new(0., 0., 1.)
@@ -189,7 +211,8 @@ impl Camera {
             right: r * a.cos() + u * a.sin(),
             up: u * a.cos() - r * a.sin(),
             forward,
-            focal: (H * SS) as f64 * 0.5 / (f.fov.to_radians() * 0.5).tan(),
+            focal: (resolution.height * resolution.samples) as f64 * 0.5
+                / (f.fov.to_radians() * 0.5).tan(),
         }
     }
     fn view(&self, p: V) -> V {
@@ -320,6 +343,8 @@ fn edge(a: (f64, f64), b: (f64, f64), p: (f64, f64)) -> f64 {
     (p.0 - a.0) * (b.1 - a.1) - (p.1 - a.1) * (b.0 - a.0)
 }
 struct Surface {
+    width: usize,
+    height: usize,
     rgb: Vec<[f64; 3]>,
     depth: Vec<f64>,
     ids: Vec<u8>,
@@ -334,8 +359,8 @@ fn triangle(
     light: V,
     contacts: &[Contact],
 ) {
-    let w = W * SS;
-    let h = H * SS;
+    let w = s.width;
+    let h = s.height;
     let a = v.map(|v| {
         (
             w as f64 * 0.5 + v.v.x * cam.focal / v.v.z,
@@ -421,9 +446,9 @@ fn chunk(png: &mut Vec<u8>, kind: &[u8; 4], data: &[u8]) {
     let crc = crc32(&png[start..]);
     png.extend_from_slice(&crc.to_be_bytes());
 }
-fn png_write(path: &Path, data: &[u8], gray: bool) -> Result<(), String> {
-    let stride = W * if gray { 1 } else { 3 };
-    let mut filtered = Vec::with_capacity(data.len() + H);
+fn png_write(path: &Path, data: &[u8], gray: bool, resolution: Resolution) -> Result<(), String> {
+    let stride = resolution.width * if gray { 1 } else { 3 };
+    let mut filtered = Vec::with_capacity(data.len() + resolution.height);
     for row in data.chunks(stride) {
         filtered.push(0);
         filtered.extend_from_slice(row);
@@ -445,8 +470,8 @@ fn png_write(path: &Path, data: &[u8], gray: bool) -> Result<(), String> {
     packed.truncate(len as usize);
     let mut png = b"\x89PNG\r\n\x1a\n".to_vec();
     let mut ihdr = Vec::new();
-    ihdr.extend_from_slice(&(W as u32).to_be_bytes());
-    ihdr.extend_from_slice(&(H as u32).to_be_bytes());
+    ihdr.extend_from_slice(&(resolution.width as u32).to_be_bytes());
+    ihdr.extend_from_slice(&(resolution.height as u32).to_be_bytes());
     ihdr.extend_from_slice(&[8, if gray { 0 } else { 2 }, 0, 0, 0]);
     chunk(&mut png, b"IHDR", &ihdr);
     chunk(&mut png, b"IDAT", &packed);
@@ -455,15 +480,20 @@ fn png_write(path: &Path, data: &[u8], gray: bool) -> Result<(), String> {
     f.write_all(&png).map_err(|e| e.to_string())
 }
 
-fn render(f: &Frame, out: &Path) -> Result<(), String> {
-    let cam = Camera::new(f);
-    let w = W * SS;
-    let h = H * SS;
+fn render(f: &Frame, out: &Path, resolution: Resolution) -> Result<(), String> {
+    let cam = Camera::new(f, resolution);
+    let width = resolution.width;
+    let height = resolution.height;
+    let samples = resolution.samples;
+    let w = width * samples;
+    let h = height * samples;
     let light = V::new(-0.5, 1., 0.65).norm();
     let floor = f.boxes.iter().map(|b| b.lo.y).fold(0., f64::min);
     let implicit_floor = !has_ground(&f.boxes);
     let floor_contacts = contacts(floor, 0, &f.boxes);
     let mut s = Surface {
+        width: w,
+        height: h,
         rgb: vec![[0.; 3]; w * h],
         depth: vec![f64::INFINITY; w * h],
         ids: vec![0; w * h],
@@ -533,14 +563,14 @@ fn render(f: &Frame, out: &Path) -> Result<(), String> {
             }
         }
     }
-    let mut rgb = vec![0; W * H * 3];
-    let mut ids = vec![0; W * H];
-    for y in 0..H {
-        for x in 0..W {
+    let mut rgb = vec![0; width * height * 3];
+    let mut ids = vec![0; width * height];
+    for y in 0..height {
+        for x in 0..width {
             let mut c = [0.; 3];
-            for dy in 0..SS {
-                for dx in 0..SS {
-                    let idx = (y * SS + dy) * w + x * SS + dx;
+            for dy in 0..samples {
+                for dx in 0..samples {
+                    let idx = (y * samples + dy) * w + x * samples + dx;
                     let mut p = s.rgb[idx];
                     // Half-pixel, low-contrast seams separate touching white boxes.
                     // Only RGB is affected; exact object IDs stay untouched.
@@ -560,21 +590,33 @@ fn render(f: &Frame, out: &Path) -> Result<(), String> {
                     }
                 }
             }
-            let i = y * W + x;
+            let i = y * width + x;
             for k in 0..3 {
-                rgb[i * 3 + k] = (c[k] / (SS * SS) as f64).round().clamp(0., 255.) as u8;
+                rgb[i * 3 + k] = (c[k] / (samples * samples) as f64).round().clamp(0., 255.) as u8;
             }
-            ids[i] = s.ids[(y * SS + SS / 2) * w + x * SS + SS / 2];
+            ids[i] = s.ids[(y * samples + samples / 2) * w + x * samples + samples / 2];
         }
     }
-    png_write(&out.join(format!("{}.png", f.name)), &rgb, false)?;
-    png_write(&out.join(format!("{}.id.png", f.name)), &ids, true)
+    png_write(
+        &out.join(format!("{}.png", f.name)),
+        &rgb,
+        false,
+        resolution,
+    )?;
+    png_write(
+        &out.join(format!("{}.id.png", f.name)),
+        &ids,
+        true,
+        resolution,
+    )
 }
 fn run() -> Result<(), String> {
     let a: Vec<_> = env::args().collect();
-    if a.len() != 3 {
-        return Err("usage: shotlab-renderer input.txt outdir".into());
-    }
+    let resolution = match a.len() {
+        3 => DEFAULT,
+        4 if a[3] == "--hd" => HD,
+        _ => return Err("usage: shotlab-renderer input.txt outdir [--hd]".into()),
+    };
     let frames = Arc::new(parse(
         &fs::read_to_string(&a[1]).map_err(|e| e.to_string())?,
     )?);
@@ -586,7 +628,7 @@ fn run() -> Result<(), String> {
         for _ in 0..std::thread::available_parallelism()
             .map(|n| n.get())
             .unwrap_or(1)
-            .min(8)
+            .min(resolution.workers())
             .min(frames.len())
         {
             let frames = &frames;
@@ -597,7 +639,7 @@ fn run() -> Result<(), String> {
                 if i >= frames.len() {
                     break;
                 }
-                if let Err(e) = render(&frames[i], out) {
+                if let Err(e) = render(&frames[i], out, resolution) {
                     errors.lock().unwrap().push(e);
                 }
             });
@@ -654,10 +696,20 @@ mod tests {
         assert!(contacts(1., 2, &[box3]).is_empty());
     }
     #[test]
+    fn hd_preserves_fov_and_bounds_worker_memory() {
+        let normal = Camera::new(&frame(0.), DEFAULT);
+        let hd = Camera::new(&frame(0.), HD);
+        let normal_half_height = (DEFAULT.height * DEFAULT.samples) as f64 * 0.5;
+        let hd_half_height = (HD.height * HD.samples) as f64 * 0.5;
+        assert!((normal_half_height / normal.focal - hd_half_height / hd.focal).abs() < 1e-12);
+        assert_eq!((HD.width, HD.height, HD.samples), (1280, 720, 1));
+        assert!(HD.workers() * HD.pixels() <= DEFAULT.workers() * DEFAULT.pixels());
+    }
+    #[test]
     fn camera_roll_and_handedness() {
-        let c = Camera::new(&frame(0.));
+        let c = Camera::new(&frame(0.), DEFAULT);
         assert!(c.right.x > 0.999 && c.up.y > 0.999);
-        let c = Camera::new(&frame(90.));
+        let c = Camera::new(&frame(90.), DEFAULT);
         assert!(c.right.y > 0.999 && c.up.x < -0.999);
     }
     #[test]

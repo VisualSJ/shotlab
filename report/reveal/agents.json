@@ -1,0 +1,28 @@
+{
+  "revealbl": {
+    "start": "2026-12-22T01:36:30.138Z",
+    "end": "2026-12-22T01:38:24.893Z",
+    "model": "gpt-6.1-sol",
+    "effort": "high",
+    "seconds": 114.755,
+    "input_tokens": 52618,
+    "cached_input_tokens": 46628,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 5287,
+    "reasoning_output_tokens": 3110,
+    "total_tokens": 57905
+  },
+  "revealdsl": {
+    "start": "2026-12-22T01:36:34.422Z",
+    "end": "2026-12-22T01:36:52.318Z",
+    "model": "gpt-6.1-sol",
+    "effort": "high",
+    "seconds": 17.896,
+    "input_tokens": 47904,
+    "cached_input_tokens": 46648,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 480,
+    "reasoning_output_tokens": 319,
+    "total_tokens": 48384
+  }
+}

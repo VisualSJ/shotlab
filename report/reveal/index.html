@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shotlab 0.3 · 让墙后的人晚一秒出现</title>
+<style>
+body{background:#10161c;color:#d7e2e9;font:16px/1.75 system-ui;margin:auto;max-width:1080px;padding:32px 16px}h1,h2{line-height:1.25;color:white}h1{font-size:clamp(28px,5vw,48px)}h2{margin-top:42px}a,b{color:#7fead9}strong{color:#ffc488}small{color:#acbfce}video,img{width:100%;display:block;margin:14px 0}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:8px 3px;border-bottom:1px solid #3d4854;text-align:right}td:first-child,th:first-child{text-align:left}td:nth-child(2){color:#7fead9}td:nth-child(3){color:#ffc488}summary{cursor:pointer}pre{background:#192534;padding:18px;overflow:auto;color:#b7f8ed}p{max-width:900px} @media(max-width:680px){table{font-size:12px}}
+</style>
+<small>SHOTLAB　 /　 0.3　　遮挡与改拍　 ·　 3 套未展示给作者的布景　 ·　 24 fps</small>
+<h1>让墙后的人晚一秒出现</h1>
+<p>两组在三套布景里都精确做到了。第一像素推迟了 24 帧。等到能看见半个人时，Shotlab 的延迟仍有 23 至 24 帧，Blender 的这版拍法只剩 18 至 21 帧。后者的机位移动更慢，两条路线的节奏明显不同。</p>
+<video controls playsinline preload="metadata" poster="east.jpg" src="comparison.mp4"></video>
+<small>左列 <b>Shotlab</b>，右列 <strong>Blender</strong>。上排原拍，下排改拍。每 6 秒切换布景，白色刻度标记预定揭示帧。原始成片 1280 × 720，四宫格各缩至 640 × 360。</small>
+<h2>首次交付　/　两组均通过 6 个镜头</h2>
+<table><tr><th>场景</th><th>Shotlab 首现</th><th>Blender 首现</th><th>露出一半的帧号（左 / 右）</th></tr>
+<tr><td>向右</td><td>84 → 108</td><td>84 → 108</td><td>91 → 114 / 102 → 121</td></tr>
+<tr><td>镜像向左</td><td>76 → 100</td><td>76 → 100</td><td>82 → 105 / 92 → 113</td></tr>
+<tr><td>远端深廊</td><td>92 → 116</td><td>92 → 116</td><td>98 → 122 / 109 → 127</td></tr></table>
+<p>每条轨迹只允许改相机横坐标。独立列射线检查逐帧遮挡，并用 Shotlab ID 图和重新打开 Blender 工程后渲染的纯色遮罩复核。所有首现帧一致，之后持续可见，末帧目标轮廓完整。两侧都满足速度、加速度、单向移动与主角在画要求。</p>
+<p>额外观察以人物可见面积达到无遮挡投影面积的 50% 为准。与期望的 24 帧延迟相比，平均绝对偏差分别为 0.67 和 4.67 帧。这是看到结果后增加的诊断，不计入通过率。它不能证明观众在该帧认出了人物。Shotlab 的最大单帧横移约 10.7 厘米，Blender 约 8.7 厘米。需要舒缓移动时，后者可能更合适。</p>
+<h2>作者与机器的成本分开算</h2>
+<table><tr><th>整批</th><th>Shotlab</th><th>Blender</th><th>前者减少</th></tr>
+<tr><td>Agent 创作</td><td>17.896 秒</td><td>114.755 秒</td><td>84.4%</td></tr>
+<tr><td>输出 Token</td><td>480</td><td>5,287</td><td>90.9%</td></tr>
+<tr><td>未缓存输入＋输出</td><td>1,736</td><td>11,277</td><td>84.6%</td></tr>
+<tr><td>含缓存总 Token</td><td>48,384</td><td>57,905</td><td>16.4%</td></tr>
+<tr><td>864 帧批处理</td><td>19.39 秒</td><td>47.61 秒</td><td>59.3%</td></tr></table>
+<p>两个独立的 GPT-6.1 Sol（high）会话，各自一次交付。Shotlab 作者调用预先规定的遮挡指令，原生 Blender 作者自己写了求解器。接口先确定，Shotlab 求解器在试验期间实现。该开发成本、评测和编码没有计入作者时间。两组在第 2、3 套布景中都无需新增 Agent 调用。不能把 90.9% 当成长期每次复用的节约率，也不能直接等同价格差。</p>
+<p>在同一台 M3 Pro 上分别单次串行计时，非多次中位数。Rust CPU 用四线程同时输出 RGB 和 ID，bpy 5.3.1 通过 Workbench 逐帧输出 RGB 并保存工程。两侧关闭抗锯齿。Blender 独立遮罩复核另耗约 30.64 秒，未计入对照。测试使用静态箱体组合的刚性人形、固定焦距和受限相机。阴影不计入首现，尚无观众盲评。</p>
+<h2>把导演指令变成可复用操作</h2>
+<pre>take B base
+world_x $start $end
+ease 40
+reveal actor wall $F+24</pre>
+<p>求解器计算演员各个角点何时越过墙的前后两条边，反求平滑横移的开始时间。改拍只改揭示时刻，时间曲线形状保持一致。当前支持单面高墙、轴对齐盒体与水平向前的摄影机，不能处理多层动态遮挡。此指令由独立的参数化镜头编译入口实现，尚未与旧版 take 文件语法合并。</p>
+<details><summary>镜像向左的对比帧</summary><img src="west.jpg" alt="镜像"></details>
+<details><summary>远端深廊的对比帧</summary><img src="deep.jpg" alt="深廊"></details>
+<p><a href="../../bench/reveal/task.md">题面</a> · <a href="../../bench/reveal/dsl/program.sl">DSL</a> · <a href="../../bench/reveal/blender/program.py">原生脚本</a> · <a href="../../bench/reveal/README.md">复跑方式</a> · <a href="agents.json">Agent 计量</a> · <a href="dsl.json">Shotlab 评分</a> · <a href="blender.json">Blender 评分</a> · <a href="blender_pixels.json">遮罩像素数</a></p></html>

@@ -22,3 +22,7 @@
 ## 原型 0.2
 
 [两轮改拍对照报告](report/edit/index.html) · [五项再修改视频](report/revision/comparison.mp4) · [改拍命令](bench/edit/dsl/spec.md)
+
+## 原型 0.3
+
+[走廊遮挡与延迟揭示报告](report/reveal/index.html) · [四宫格视频](report/reveal/comparison.mp4) · [复跑说明](bench/reveal/README.md)

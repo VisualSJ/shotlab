@@ -1,0 +1,68 @@
+{
+  "eastA": {
+    "first": 84,
+    "expected": 84,
+    "native": null,
+    "final": 1.0,
+    "half": 102,
+    "max_step": 0.04994398355484009,
+    "max_accel": 0.014999091625213623,
+    "passed": true,
+    "failed": []
+  },
+  "eastB": {
+    "first": 108,
+    "expected": 108,
+    "native": null,
+    "final": 1.0,
+    "half": 121,
+    "max_step": 0.06630682945251465,
+    "max_accel": 0.014998972415924072,
+    "passed": true,
+    "failed": []
+  },
+  "westA": {
+    "first": 76,
+    "expected": 76,
+    "native": null,
+    "final": 1.0,
+    "half": 92,
+    "max_step": 0.038599491119384766,
+    "max_accel": 0.009375333786010742,
+    "passed": true,
+    "failed": []
+  },
+  "westB": {
+    "first": 100,
+    "expected": 100,
+    "native": null,
+    "final": 1.0,
+    "half": 113,
+    "max_step": 0.05431795120239258,
+    "max_accel": 0.014998912811279297,
+    "passed": true,
+    "failed": []
+  },
+  "deepA": {
+    "first": 92,
+    "expected": 92,
+    "native": null,
+    "final": 1.0,
+    "half": 109,
+    "max_step": 0.04310107231140137,
+    "max_accel": 0.0033801794052124023,
+    "passed": true,
+    "failed": []
+  },
+  "deepB": {
+    "first": 116,
+    "expected": 116,
+    "native": null,
+    "final": 1.0,
+    "half": 127,
+    "max_step": 0.08653903007507324,
+    "max_accel": 0.013411521911621094,
+    "passed": true,
+    "failed": []
+  }
+}
