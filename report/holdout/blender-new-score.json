@@ -1,0 +1,350 @@
+{
+  "K8m2Q": {
+    "base": true,
+    "rhythm": true,
+    "delay": 24,
+    "offset": true,
+    "passed": true,
+    "A": {
+      "first": 72,
+      "expected": 72,
+      "native": null,
+      "final": 1.0,
+      "half": 80,
+      "max_step": 0.10077214241027832,
+      "max_accel": 0.014999091625213623,
+      "passed": true,
+      "failed": []
+    },
+    "B": {
+      "first": 96,
+      "expected": 96,
+      "native": null,
+      "final": 1.0,
+      "half": 104,
+      "max_step": 0.09577548503875732,
+      "max_accel": 0.014999091625213623,
+      "passed": true,
+      "failed": []
+    }
+  },
+  "R4v9T": {
+    "base": true,
+    "rhythm": true,
+    "delay": 24,
+    "offset": true,
+    "passed": true,
+    "A": {
+      "first": 90,
+      "expected": 90,
+      "native": null,
+      "final": 1.0,
+      "half": 98,
+      "max_step": 0.07191038131713867,
+      "max_accel": 0.014999151229858398,
+      "passed": true,
+      "failed": []
+    },
+    "B": {
+      "first": 114,
+      "expected": 114,
+      "native": null,
+      "final": 1.0,
+      "half": 122,
+      "max_step": 0.08900332450866699,
+      "max_accel": 0.014999032020568848,
+      "passed": true,
+      "failed": []
+    }
+  },
+  "N7c3W": {
+    "base": true,
+    "rhythm": true,
+    "delay": 24,
+    "offset": true,
+    "passed": true,
+    "A": {
+      "first": 79,
+      "expected": 79,
+      "native": null,
+      "final": 1.0,
+      "half": 87,
+      "max_step": 0.10636663436889648,
+      "max_accel": 0.0149993896484375,
+      "passed": true,
+      "failed": []
+    },
+    "B": {
+      "first": 103,
+      "expected": 103,
+      "native": null,
+      "final": 1.0,
+      "half": 111,
+      "max_step": 0.09854400157928467,
+      "max_accel": 0.014999151229858398,
+      "passed": true,
+      "failed": []
+    }
+  },
+  "B5x8L": {
+    "base": true,
+    "rhythm": true,
+    "delay": 24,
+    "offset": true,
+    "passed": true,
+    "A": {
+      "first": 84,
+      "expected": 84,
+      "native": null,
+      "final": 1.0,
+      "half": 92,
+      "max_step": 0.08221590518951416,
+      "max_accel": 0.014999151229858398,
+      "passed": true,
+      "failed": []
+    },
+    "B": {
+      "first": 108,
+      "expected": 108,
+      "native": null,
+      "final": 1.0,
+      "half": 116,
+      "max_step": 0.0797950029373169,
+      "max_accel": 0.014999032020568848,
+      "passed": true,
+      "failed": []
+    }
+  },
+  "H2p6D": {
+    "base": true,
+    "rhythm": true,
+    "delay": 24,
+    "offset": true,
+    "passed": true,
+    "A": {
+      "first": 88,
+      "expected": 88,
+      "native": null,
+      "final": 1.0,
+      "half": 96,
+      "max_step": 0.07144904136657715,
+      "max_accel": 0.014999151229858398,
+      "passed": true,
+      "failed": []
+    },
+    "B": {
+      "first": 112,
+      "expected": 112,
+      "native": null,
+      "final": 1.0,
+      "half": 120,
+      "max_step": 0.07997989654541016,
+      "max_accel": 0.014998793601989746,
+      "passed": true,
+      "failed": []
+    }
+  },
+  "Y9g4S": {
+    "base": true,
+    "rhythm": true,
+    "delay": 24,
+    "offset": true,
+    "passed": true,
+    "A": {
+      "first": 75,
+      "expected": 75,
+      "native": null,
+      "final": 1.0,
+      "half": 83,
+      "max_step": 0.11184334754943848,
+      "max_accel": 0.014999151229858398,
+      "passed": true,
+      "failed": []
+    },
+    "B": {
+      "first": 99,
+      "expected": 99,
+      "native": null,
+      "final": 1.0,
+      "half": 107,
+      "max_step": 0.1150360107421875,
+      "max_accel": 0.014999151229858398,
+      "passed": true,
+      "failed": []
+    }
+  },
+  "F6j1A": {
+    "base": true,
+    "rhythm": true,
+    "delay": 24,
+    "offset": true,
+    "passed": true,
+    "A": {
+      "first": 82,
+      "expected": 82,
+      "native": null,
+      "final": 1.0,
+      "half": 90,
+      "max_step": 0.07801961898803711,
+      "max_accel": 0.014999151229858398,
+      "passed": true,
+      "failed": []
+    },
+    "B": {
+      "first": 106,
+      "expected": 106,
+      "native": null,
+      "final": 1.0,
+      "half": 114,
+      "max_step": 0.07375383377075195,
+      "max_accel": 0.014999032020568848,
+      "passed": true,
+      "failed": []
+    }
+  },
+  "U3n7E": {
+    "base": true,
+    "rhythm": true,
+    "delay": 24,
+    "offset": true,
+    "passed": true,
+    "A": {
+      "first": 86,
+      "expected": 86,
+      "native": null,
+      "final": 1.0,
+      "half": 94,
+      "max_step": 0.07974040508270264,
+      "max_accel": 0.01499927043914795,
+      "passed": true,
+      "failed": []
+    },
+    "B": {
+      "first": 110,
+      "expected": 110,
+      "native": null,
+      "final": 1.0,
+      "half": 118,
+      "max_step": 0.07496881484985352,
+      "max_accel": 0.014999151229858398,
+      "passed": true,
+      "failed": []
+    }
+  },
+  "C8r5M": {
+    "base": true,
+    "rhythm": true,
+    "delay": 24,
+    "offset": true,
+    "passed": true,
+    "A": {
+      "first": 74,
+      "expected": 74,
+      "native": null,
+      "final": 1.0,
+      "half": 82,
+      "max_step": 0.10750651359558105,
+      "max_accel": 0.014999151229858398,
+      "passed": true,
+      "failed": []
+    },
+    "B": {
+      "first": 98,
+      "expected": 98,
+      "native": null,
+      "final": 1.0,
+      "half": 106,
+      "max_step": 0.10558348894119263,
+      "max_accel": 0.014999151229858398,
+      "passed": true,
+      "failed": []
+    }
+  },
+  "P1w6V": {
+    "base": true,
+    "rhythm": true,
+    "delay": 24,
+    "offset": true,
+    "passed": true,
+    "A": {
+      "first": 81,
+      "expected": 81,
+      "native": null,
+      "final": 1.0,
+      "half": 89,
+      "max_step": 0.0807352066040039,
+      "max_accel": 0.014999151229858398,
+      "passed": true,
+      "failed": []
+    },
+    "B": {
+      "first": 105,
+      "expected": 105,
+      "native": null,
+      "final": 1.0,
+      "half": 113,
+      "max_step": 0.07338523864746094,
+      "max_accel": 0.014998972415924072,
+      "passed": true,
+      "failed": []
+    }
+  },
+  "G4t9Z": {
+    "base": true,
+    "rhythm": true,
+    "delay": 24,
+    "offset": true,
+    "passed": true,
+    "A": {
+      "first": 89,
+      "expected": 89,
+      "native": null,
+      "final": 1.0,
+      "half": 97,
+      "max_step": 0.11790680885314941,
+      "max_accel": 0.014999210834503174,
+      "passed": true,
+      "failed": []
+    },
+    "B": {
+      "first": 113,
+      "expected": 113,
+      "native": null,
+      "final": 1.0,
+      "half": 121,
+      "max_step": 0.11999917030334473,
+      "max_accel": 0.014999151229858398,
+      "passed": true,
+      "failed": []
+    }
+  },
+  "J7b2X": {
+    "base": true,
+    "rhythm": true,
+    "delay": 24,
+    "offset": true,
+    "passed": true,
+    "A": {
+      "first": 77,
+      "expected": 77,
+      "native": null,
+      "final": 1.0,
+      "half": 85,
+      "max_step": 0.07206332683563232,
+      "max_accel": 0.014999032020568848,
+      "passed": true,
+      "failed": []
+    },
+    "B": {
+      "first": 101,
+      "expected": 101,
+      "native": null,
+      "final": 1.0,
+      "half": 109,
+      "max_step": 0.06738400459289551,
+      "max_accel": 0.014999091625213623,
+      "passed": true,
+      "failed": []
+    }
+  }
+}

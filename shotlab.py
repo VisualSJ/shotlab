@@ -1,4 +1,4 @@
-"""Shotlab 0.2: strict line DSL, random access timeline, Rust CPU render backend."""
+"""Shotlab 0.4: strict line DSL, random access timeline, Rust CPU render backend."""
 import takes, shutil
 import argparse, json, math, subprocess, time, re
 from pathlib import Path
@@ -59,10 +59,16 @@ def evaluate(q,f,count):
     if math.hypot(x-u,z-w)<1e-8: raise ValueError('undefined camera right')
     return [u+c*(x-u)+s*(z-w),y,w-s*(x-u)+c*(z-w),u,v,w,math.degrees(2*math.atan(1/l)),r]
 
-def run(src,out,count,edits=None):
+def run(src,out,count,edits=None,hd=False,stage=None):
     if count<1: raise ValueError("positive frame count required")
     start=time.perf_counter()
-    scenes,shots=load(src)
+    if stage:
+        if edits: raise ValueError("choose either --stage or --edits")
+        from stage import load_stage
+        depth,tracks,at=load_stage(stage,src,count)
+        shots=dict.fromkeys(tracks)
+    else:
+        scenes,shots=load(src)
     out.mkdir(parents=True,exist_ok=True)
     variants=takes.parse(edits,shots,count) if edits else {}
     meta={}
@@ -71,23 +77,32 @@ def run(src,out,count,edits=None):
         for k,q in shots.items():
             if edits and k not in variants: continue
             seen={}
-            opening=evaluate(q,0,count)
-            boxes=scenes[q['scene']]
+            if stage:
+                boxes=at(0)
+            else:
+                opening=evaluate(q,0,count)
+                boxes=scenes[q['scene']]
             meta[k]=dict(boxes=boxes,frames=[])
             for i in range(count):
-                cam=takes.sample(opening,variants[k],i,count) if edits else evaluate(q,i,count)
+                if stage:
+                    x,z=tracks[k][i],depth[i]
+                    cam=[x,1.45,z,x,1.45,z-1,52,0]
+                    boxes=at(i)
+                else:
+                    cam=takes.sample(opening,variants[k],i,count) if edits else evaluate(q,i,count)
                 meta[k]['frames'].append(cam)
                 name=f'{k}_{i:02}'
-                if tuple(cam) in seen:
-                    copies.append((seen[tuple(cam)],name))
+                signature=(tuple(cam),tuple(tuple(v) for v in boxes.values()) if stage else ())
+                if signature in seen:
+                    copies.append((seen[signature],name))
                     continue
-                seen[tuple(cam)]=name
+                seen[signature]=name
                 print('frame' ,f'{k}_{i:02}',*cam,file=stream)
                 for j,box in enumerate(boxes.values(),1): print('box',j,*box,file=stream)
                 print('end',file=stream)
     (out/'meta.json').write_text(json.dumps(meta))
     mid=time.perf_counter()
-    subprocess.run([Path(__file__).resolve().parent/'renderer/target/release/shotlab-renderer',out/'frames.txt',out],check=True)
+    subprocess.run([Path(__file__).resolve().parent/'renderer/target/release/shotlab-renderer',out/'frames.txt',out]+(['--hd'] if hd else []),check=True)
     for old,new in copies:
         for suffix in ('.png','.id.png'):
             shutil.copyfile(out/(old+suffix),out/(new+suffix))
@@ -99,5 +114,7 @@ if __name__=='__main__':
     p.add_argument('out',type=Path)
     p.add_argument('--frames',type=int,default=24)
     p.add_argument('--edits')
+    p.add_argument('--stage',type=Path,help='locked stage JSON for parameterized takes')
+    p.add_argument('--hd',action='store_true',help='1280x720, one sample per pixel')
     args=p.parse_args()
-    run(args.src,args.out,args.frames,args.edits)
+    run(args.src,args.out,args.frames,args.edits,args.hd,args.stage)

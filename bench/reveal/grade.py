@@ -3,7 +3,10 @@ import json,sys
 from pathlib import Path
 from PIL import Image
 import numpy as np
-from layouts import cases,stage
+if __package__:
+    from .layouts import cases,stage
+else:
+    from layouts import cases,stage
 
 focal=360/np.tan(np.deg2rad(26))
 slopes=(np.arange(1280)+.5-640)/focal
@@ -24,6 +27,9 @@ def mask(boxes,x,z):
 
 def grade(folder):
     tracks=json.loads((folder/'tracks.json').read_text())
+    return evaluate(tracks,cases,folder)
+
+def evaluate(tracks,cases,folder=None):
     rows={}
     for k,layout in cases.items():
         for shot in 'AB':
@@ -46,6 +52,7 @@ def grade(folder):
                 pixels.append(int(visible.sum()))
                 share.append(float(pixels[-1]/actor.sum()))
                 if not pixels[-1] and (actor & ~wall).any():wall_only=False
+                if folder is None:continue
                 path=folder/f'{name}_{i:03}.png'
                 with Image.open(path) as im:
                     assert im.size==(1280,720)
@@ -63,7 +70,7 @@ def grade(folder):
                 final=share[-1],half=next((i for i,v in enumerate(share) if v>=.5),None),
                 max_step=float(max(abs(delta))),max_accel=float(max(abs(np.diff(delta)))),
                 passed=bool(all(checks)),failed=[i for i,v in enumerate(checks) if not v])
-            print(folder.name,name,rows[name],flush=True)
+            if folder:print(folder.name,name,rows[name],flush=True)
     return rows
 
 if __name__=='__main__':

@@ -5,7 +5,13 @@ sys.path.insert(0,str(Path.cwd()))
 import reveal
 root=Path(__file__).parent
 side=sys.argv[1]
-out=Path('out/reveal',side).resolve()
+sample='--holdout' in sys.argv
+if sample:
+    from bench.holdout.run import layouts
+    key=next(iter(layouts))
+    cases={key:layouts[key]}
+    saved=json.loads(Path('report/holdout',side+'-new.json').read_text())[key]['tracks']
+out=Path('out/holdout' if sample else 'out/reveal',side).resolve()
 out.mkdir(parents=True,exist_ok=True)
 start=time.perf_counter()
 result={}
@@ -13,7 +19,7 @@ if side=='dsl':
     with (out/'frames.txt').open('w') as stream:
         for key,layout in cases.items():
             depth=[stage(layout,i)[0] for i in range(144)]
-            tracks=reveal.compile_takes(root/'dsl/program.sl',layout,depth)
+            tracks=saved if sample else reveal.compile_takes(root/'dsl/program.sl',layout,depth)
             for shot,xs in tracks.items():
                 name=key+shot
                 result[name]=xs
@@ -64,7 +70,12 @@ elif side=='blender':
                     if label.startswith('lead'):
                         obs[label].location=(x,-bz,y)
                         obs[label].keyframe_insert(data_path='location',frame=f)
-            animate(sc,layout,shot)
+            if sample:
+                for f,x in enumerate(saved[shot]):
+                    cam.location.x=x
+                    cam.keyframe_insert(data_path='location',index=0,frame=f)
+            else:
+                animate(sc,layout,shot)
             sc.frame_set(0)
             bpy.ops.wm.save_as_mainfile(filepath=str(out/(name+'.blend')))
             for f in range(144):

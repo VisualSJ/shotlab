@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Shotlab 0.4 · 12 套布景复用试验</title>
+<style>
+body{background:#10161c;color:#d7e2e9;font:16px/1.75 system-ui;margin:auto;max-width:1050px;padding:32px 16px}h1,h2{line-height:1.3;color:white}h1{font-size:clamp(28px,5vw,46px)}h2{margin-top:42px}a,b{color:#7fead9}strong{color:#ffc488}small{color:#acbfce}video{width:100%;display:block;margin:14px 0}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:8px 3px;border-bottom:1px solid #3d4854;text-align:right}td:first-child,th:first-child{text-align:left}td:nth-child(2){color:#7fead9}td:nth-child(3){color:#ffc488}pre{background:#192534;padding:18px;overflow:auto;color:#b7f8ed}p{max-width:900px}@media(max-width:680px){table{font-size:12px}}
+</style>
+<small>SHOTLAB　 /　 0.4　　旧方案复用与新节奏控制　 ·　 12 套保留布景</small>
+<h1>让人物出场的节奏也能复用</h1>
+<p>让墙后的人晚一秒出现。除了第一像素，观众看见半个人的时刻能否也晚一秒？上轮代码原样复用时，Shotlab 在 12 套布景里都保留了这段延迟。明确要求两组控制半露时刻后，两组都精确完成了全部 12 套。此时 Shotlab 的可验证优势主要在创作成本。</p>
+<video controls playsinline preload="metadata" poster="K8m2Q.jpg" src="comparison.mp4"></video>
+<small>预先选定的首套布景 K8m2Q。左列为 <b>Shotlab</b>，右列为 <strong>Blender</strong>。上排第 72 帧初现、80 帧半露，下排为 96、104 帧。每格按半尺寸显示，原生 1280 × 720。</small>
+<h2>第一问　直接复用上轮代码会怎样？</h2>
+<table><tr><th>旧代码，不增加创作成本</th><th>Shotlab</th><th>Blender</th></tr>
+<tr><td>符合原始题面</td><td>12 / 12</td><td>12 / 12</td></tr>
+<tr><td>半露延迟 24 ± 1 帧</td><td>12 / 12</td><td>0 / 12</td></tr>
+<tr><td>半露延迟平均绝对误差</td><td>0.42 帧</td><td>4.17 帧</td></tr>
+<tr><td>同时达到新增的 8 帧半露要求</td><td>2 / 12</td><td>0 / 12</td></tr></table>
+<p>两套旧代码当初都只被要求控制首次可见。新增两项用于检验意外改变节奏的风险。未达到新增指标不能算作上轮交付失败。</p>
+<h2>第二问　明确节奏要求后，双方需要多少工作？</h2>
+<p>新题要求两条镜头均在首次目标帧后 8 帧露出一半，且改拍同时推迟两个事件 24 帧。两位作者均获准复用原有方案。Blender 作者直接导入原先的投影和轨迹辅助函数。Shotlab 作者在每个镜头添加一条指令。</p>
+<pre>take B base
+world_x $start $end
+ease 40
+reveal actor wall $F+24
+expose 0.5 8</pre>
+<table><tr><th>新增要求，一次批量交付</th><th>Shotlab</th><th>Blender</th><th>前者降幅</th></tr>
+<tr><td>全部检查通过</td><td>12 / 12</td><td>12 / 12</td><td>持平</td></tr>
+<tr><td>Agent 创作</td><td>18.570 秒</td><td>64.612 秒</td><td>71.3%</td></tr>
+<tr><td>输出 Token</td><td>324</td><td>2,348</td><td>86.2%</td></tr>
+<tr><td>未缓存输入＋输出</td><td>1,763</td><td>8,306</td><td>78.8%</td></tr>
+<tr><td>包含缓存的总 Token</td><td>64,543</td><td>92,474</td><td>30.2%</td></tr></table>
+<p>来自两个独立 GPT-6.1 Sol（high）子会话，各自一次交付。计时和用量含工具往返，不含引擎实现、父会话、辅助出题、执行与评分成本。两套程序现在均可无额外 Agent 调用地处理同类布景。不能把首次扩展的节省乘以场景数量。</p>
+<h2>运动与执行</h2>
+<p>额外诊断显示，24 条轨迹的横向三阶帧差绝对峰值中位数为 0.00394 和 0.02114 米/帧³，Shotlab 在这组数据上速度过渡较平缓。此项为事后观察，不能替代观看者判断。两套新方案均满足事先约定的速度和加速度上限。</p>
+<p>在本机单次累计，参数化 DSL 的 24 条轨迹约用 0.013 秒，Blender 作者函数约用 24.45 秒。前者估算投影矩形并集并求解两个时刻，后者逐行做像素计算、迭代约束并写入原生关键帧。计量边界和算法工作量不同，不可解释为渲染速度比。</p>
+<h2>证据范围</h2>
+<p>先固定题面和容差，再使用独立 Agent 生成的 12 套未给作者看的布景。改变左右方向、景深、墙位、人物宽度、目标时刻和终点。所有 96 条轨迹均按照 144 帧执行几何评分，合计 13,824 帧状态。用独立列射线按像素中心计算可见面积。只有首套新版另做两组完整成片，其他场景未渲染。半露是面积比例，不能直接推断观众识别时间。</p>
+<p>本轮依然是单墙、固定轴向、刚性人形。引擎团队先提供指令规格，在实验期间实现求解器。结果衡量现成能力对作者的帮助，不含开发这项能力的投入。样本是同一场景族的参数变化，非独立电影制作项目。</p>
+<p><a href="../../bench/holdout/protocol.md">预设协议</a> · <a href="../../bench/holdout/task.md">题面</a> · <a href="../../bench/holdout/cases.json">场景参数</a> · <a href="../../bench/holdout/README.md">运行说明</a> · <a href="agents.json">作者计量</a> · <a href="summary.json">汇总</a></p>
+<p>逐题记录　<a href="dsl-old-score.json">旧 DSL</a> · <a href="blender-old-score.json">旧 Blender</a> · <a href="dsl-new-score.json">新 DSL</a> · <a href="blender-new-score.json">新 Blender</a></p></html>

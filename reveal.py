@@ -20,7 +20,8 @@ def smooth(t):
     t=max(0,min(1,t))
     return t*t*(3-2*t)
 
-def track(start,end,depth,duration=None,event=None):
+def track(start,end,depth,duration=None,event=None,expose=None):
+    if expose and not event: raise ValueError("expose requires reveal")
     n=len(depth)
     if n<2: raise ValueError('need at least two frames')
     if duration is None:
@@ -37,6 +38,9 @@ def track(start,end,depth,duration=None,event=None):
         threshold=side*crossing(actor,wall,(depth[frame-1]+depth[frame])/2,side)
         ratio=(threshold-start)/(end-start)
         if not 0<ratio<1: raise ValueError('no crossing inside travel range')
+        if expose:
+            from exposure import plan
+            return plan(start,end,depth,duration,event,expose,threshold)
         lo,hi=0.,1.
         for _ in range(48):
             m=(lo+hi)/2
@@ -67,10 +71,10 @@ def compile_takes(path,params,depth):
             if not re.fullmatch('[A-Za-z0-9_-]+',name) or name in blocks or source!='base':
                 raise ValueError(line)
             block=blocks[name]={}
-        elif block is None or cmd in block or len(args)!={'world_x':2,'ease':1,'reveal':3}.get(cmd):
+        elif block is None or cmd in block or len(args)!={'world_x':2,'ease':1,'reveal':3,'expose':2}.get(cmd):
             raise ValueError(line)
         elif cmd=='reveal':
             block[cmd]=(params[args[0]],params[args[1]],number(args[2]))
         else: block[cmd]=list(map(number,args))
     if not blocks:raise ValueError('empty program')
-    return {k:track(*b['world_x'],depth,b.get('ease',[None])[0],b.get('reveal')) for k,b in blocks.items()}
+    return {k:track(*b['world_x'],depth,b.get('ease',[None])[0],b.get('reveal'),b.get('expose')) for k,b in blocks.items()}

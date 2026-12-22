@@ -26,3 +26,7 @@
 ## 原型 0.3
 
 [走廊遮挡与延迟揭示报告](report/reveal/index.html) · [四宫格视频](report/reveal/comparison.mp4) · [复跑说明](bench/reveal/README.md)
+
+## 原型 0.4
+
+[12 套保留布景的改拍对照](report/holdout/index.html) · [示例视频](report/holdout/comparison.mp4) · [命令行出片与复跑](bench/holdout/README.md)
