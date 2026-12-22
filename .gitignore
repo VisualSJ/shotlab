@@ -1,0 +1,5 @@
+renderer/target/
+__pycache__/
+out/
+*.blend1
+.venv/

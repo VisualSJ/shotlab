@@ -1,6 +1,6 @@
 # Shotlab（暂名）
 
-一个从零设计、面向 AI 和创作者的 3D 白模与运镜引擎。当前只讨论产品设计。
+一个从零设计、面向 AI 和创作者的 3D 白模与运镜引擎。已实现用于小规模对照的原型。
 
 从 [我们想做出怎样的工具？](docs/01-product.md) 开始。已确定以 Agent 为核心，首先服务 AI 视频生成。试拍案例和首版范围仍在讨论。
 
@@ -14,3 +14,7 @@
 - [能力覆盖表与逐题映射](eval/coverage.md)
 
 - [核心数据模型与改拍流程](docs/07-data-model.md)
+
+## 原型 0.1
+
+[十题对照报告](report/index.html) · [并排视频](report/comparison.mp4) · [构建与复跑](bench/README.md)

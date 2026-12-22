@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Shotlab 与 Blender · 十题试拍</title>
+<style>
+*{box-sizing:border-box}body{background:#10161c;color:#eaf0f5;font:16px/1.7 system-ui;margin:0}main{max-width:1024px;padding:5vw 20px;margin:auto}h1{font-size:clamp(30px,5vw,54px);line-height:1.18;letter-spacing:-.035em;margin:18px 0}h2{margin:48px 0 12px;font-size:24px}small,footer{color:#9cabb9}b,a,em{color:#7fead9;font-style:normal}strong{color:#ffc488}video,img{width:100%;display:block}video{margin:22px 0}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:right;border-bottom:1px solid #33414b;padding:9px 4px}td:first-child,th:first-child{text-align:left}td:nth-child(2){color:#7fead9}td:nth-child(3){color:#ffc488}p{max-width:880px;color:#c4d1db}summary{padding:12px 0;cursor:pointer}details{border-bottom:1px solid #35414b}footer{margin-top:36px;font-size:14px} @media(max-width:620px){table{font-size:12px}}
+</style><main>
+<small>SHOTLAB　 /　 01　　十题配对试拍　 ·　 Apple M3 Pro</small>
+<h1>同一组镜头，两条制作路径</h1>
+<p>在明确给定机位与几何的十道短题里，两组都完成了任务。Shotlab 的优势集中在创作耗时和预览速度。两边投影几乎重合，成片明暗差异明显。</p>
+<video controls playsinline preload="metadata" poster="C01.jpg" src="comparison.mp4"></video>
+<small>左侧为 <b>Shotlab DSL</b>，右侧为 <strong>Blender Workbench</strong>。每题两秒，前三题为静态构图。角标按 1 至 24 显示，源帧编号为 0 至 23。</small>
+<h2>Agent 创作　/　一次批量交付</h2>
+<table><tr><th>十题合计</th><th>Shotlab</th><th>Blender</th><th>前者减少</th></tr>
+<tr><td>创作时间</td><td>45.108 s</td><td>62.981 s</td><td>28.4%</td></tr>
+<tr><td>输入 Token</td><td>49,546</td><td>50,247</td><td>1.4%</td></tr>
+<tr><td>其中缓存命中</td><td>46,915</td><td>46,867</td><td>−0.1%</td></tr>
+<tr><td>输出 Token</td><td>1,539</td><td>2,281</td><td>32.5%</td></tr>
+<tr><td>其中推理 Token</td><td>453</td><td>391</td><td>−15.9%</td></tr>
+<tr><td>总 Token</td><td>51,085</td><td>52,528</td><td>2.7%</td></tr>
+<tr><td>未缓存输入＋输出</td><td>4,170</td><td>5,661</td><td>26.3%</td></tr></table>
+<p>两个独立 GPT‑6.1 Sol（high）会话同时段运行，各自读取同一题面，分别读取 DSL 说明或 Blender 构建接口要求。一次写完十题，作者没有看到对方答案，也没有预览后返修。计时从会话任务开始至完成，包含工具等待。Token 来自各会话末次累计用量，包含系统上下文和工具往返。缓存命中量大，因此总量降幅远小于输出降幅。未缓存合计不能直接折算为费用。</p>
+<h2>执行　/　每组 240 帧</h2>
+<table><tr><th>五轮中位数</th><th>Shotlab</th><th>Blender</th><th>耗时比 B/S</th></tr>
+<tr><td>生成 PNG 阶段</td><td>0.826 s</td><td>3.060 s</td><td>3.70×</td></tr>
+<tr><td>完整执行进程</td><td>0.864 s</td><td>4.041 s</td><td>4.68×</td></tr>
+<tr><td>进程最短至最长</td><td>0.843–1.238 s</td><td>3.951–4.166 s</td><td>—</td></tr>
+<tr><td>创作＋典型执行</td><td>45.97 s</td><td>67.02 s</td><td>1.46×</td></tr></table>
+<p>预热后交替先后顺序，每轮新进程串行运行。完整执行含启动、载入、构建与写盘，Blender 另存十个 .blend，Shotlab 另写 ID 图。PNG 阶段包含各自的渲染调度和写盘，Blender 还逐帧读取矩阵。末行是加和估计。引擎开发、安装编译、评分和视频编码均排除在比较之外，未单独计量研发投入。</p>
+<p>Shotlab 使用 Python 解析与求值、Rust CPU 栅格器并行处理最多八帧，RGB 采用 2× 超采样。对照组由原生 bpy 5.3.1 直接创建场景与关键帧，使用 Workbench 工作室灯光、阴影、凹凸增强及 8 级抗锯齿，逐帧调用。两个渲染器的功能、并行度与画质设置不同，速度比只代表此工作流。</p>
+<h2>画面　/　逐题展开第 16 帧</h2>
+<p>两组各 10/10 通过本次几何与相机检查。按题面独立计算参考机位，在两个深度上各布置九个探针，每组共 4,320 个投影点。读取 Shotlab 求值参数与 Blender 实际相机矩阵，逐帧比较参考位置，两者最大偏差均低于 0.001 像素。场景起始盒体的中心与尺寸按 0.00001 米容差核对，逐帧检查图像尺寸及非空。此结果衡量构图参数，无法验证实际像素边界或取代艺术评审。</p>
+<p>下列数字为两组投影之间的最大距离与 24 帧 RGB 平均绝对差（0–255）。全样本 RGB 差 60.88。Shotlab 地面更亮、投影更硬，额外的默认地平面在远端形成色带。Blender 暗部更重，接触细节更明显。M07 环绕时两边都有近景物切入。RGB 差反映风格与背景，不代表谁的质量更高。</p>
+<details><summary>S01　餐桌落杯　<small>0.00008 px　/　RGB 74.06</small></summary><img loading="lazy" src="S01.jpg" alt="餐桌落杯左右对照"></details>
+<details><summary>B09　货箱堆叠　<small>0.00015 px　/　RGB 58.40</small></summary><img loading="lazy" src="B09.jpg" alt="货箱堆叠左右对照"></details>
+<details><summary>F02　三分线构图　<small>0.00008 px　/　RGB 61.99</small></summary><img loading="lazy" src="F02.jpg" alt="三分线构图左右对照"></details>
+<details><summary>M01　直线推近　<small>0.00009 px　/　RGB 59.13</small></summary><img loading="lazy" src="M01.jpg" alt="直线推近左右对照"></details>
+<details><summary>M03　水平摇镜　<small>0.00017 px　/　RGB 61.05</small></summary><img loading="lazy" src="M03.jpg" alt="水平摇镜左右对照"></details>
+<details><summary>M05　横移视差　<small>0.00008 px　/　RGB 61.34</small></summary><img loading="lazy" src="M05.jpg" alt="横移视差左右对照"></details>
+<details><summary>M07　半周环绕　<small>0.00018 px　/　RGB 53.15</small></summary><img loading="lazy" src="M07.jpg" alt="半周环绕左右对照"></details>
+<details><summary>M11　原地变焦　<small>0.00011 px　/　RGB 57.20</small></summary><img loading="lazy" src="M11.jpg" alt="原地变焦左右对照"></details>
+<details><summary>M12　倾斜地平线　<small>0.00009 px　/　RGB 65.15</small></summary><img loading="lazy" src="M12.jpg" alt="倾斜地平线左右对照"></details>
+<details><summary>C01　推拉变焦　<small>0.00012 px　/　RGB 57.36</small></summary><img loading="lazy" src="C01.jpg" alt="推拉变焦左右对照"></details>
+
+<h2>怎样使用这次结果</h2>
+<p>优先继续验证局部改拍。M07 在 DSL 中只需一个环绕命令，M03 却写了 24 个注视点。这提示我们补充角度插值，同时让 Blender 组复用摄影机辅助函数，再比较修改成本。</p>
+<p>本次按原型支持范围定向选题，统一成方盒与两秒片段。C01 保留推拉变焦关系，时长从四秒缩至两秒。一次批量创作允许复用场景，只有一对作者样本。结论不能外推到百题、人物表演、开放导演意图、复杂材质、反复纠错或长片。没有进行盲评。</p>
+<footer><a href="../bench/tasks.md">原始题面</a>　 <a href="../bench/dsl/shots.sl">DSL 作品</a>　 <a href="../bench/blender/shots.py">Blender 作品</a>　 <a href="time.json">五轮时间</a>　 <a href="score.json">逐题测量</a></footer></main></html>

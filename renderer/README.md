@@ -1,0 +1,31 @@
+# Shotlab native renderer
+
+Build with `cargo build --release --manifest-path renderer/Cargo.toml`.
+Run `renderer/target/release/shotlab-renderer input.txt outdir`.
+Requires Rust and system zlib (included with macOS); there are no Cargo dependencies.
+
+Input contains whitespace-separated records, one record per line:
+
+```
+frame example 6 4 7 0 1 0 45 0
+box 1 0 1 0 2 2 2
+box 2 2.5 0.5 0 1 1 1
+end
+```
+
+Frame fields are name, eye XYZ, target XYZ, vertical FOV degrees, roll degrees.
+Box fields are ID (1–254), center XYZ and positive size XYZ. Repeat frame/end blocks.
+Blank lines and `#` comments are accepted. Names must be unique and cannot contain
+path separators. Coordinates are right handed, Y up. Positive roll moves the camera's
+right basis toward its up basis.
+
+Each frame writes a 480×270 RGB `NAME.png` and an 8-bit grayscale `NAME.id.png`.
+The latter contains exact box IDs, with background and floor zero. RGB uses 2×
+supersampling; the ID mask uses one nearest sample per pixel. Boxes have warm matte
+white faces with directional shading and cast shadows onto each other and the slate
+floor. Soft contact shadows ground the boxes. The floor is at the lesser of zero
+and the lowest box bottom. Near clipping is 0.025 world units. Frames render in up
+to eight parallel threads, with bounded per-thread buffers.
+
+`cargo test --manifest-path renderer/Cargo.toml` checks camera convention, clipping
+and input validation.
