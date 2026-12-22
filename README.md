@@ -12,3 +12,5 @@
 
 - [从百题到首轮试拍](docs/06-priorities.md)
 - [能力覆盖表与逐题映射](eval/coverage.md)
+
+- [核心数据模型与改拍流程](docs/07-data-model.md)
