@@ -1,0 +1,1 @@
+Write style.sl. One command per line: tone GROUP FRONT SIDE. GROUP is lead or actor. FRONT sets neutral sRGB value (0..255) for a vertical front-facing plane, SIDE for an unlit plane. Renderer shades other faces and shadows. Choose SIDE < FRONT, both at least 35.
